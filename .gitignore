@@ -1,0 +1,78 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# meshy mock-mode task store (file-backed JSON, dev only)
+.meshy-store/
+
+# playwright transient output
+/test-results/
+/playwright-report/
+
+# Diana source assets (originals, never touched by the app build).
+# 3.3 GB across these four folders, and ten single files are over GitHub's
+# 100 MB hard limit — the .ai portfolios and Zad.mp4 — so they cannot be pushed
+# without Git LFS. They stay on disk, untouched; they are NOT backed up by this
+# repository.
+/1
+/2
+/3
+*.DS_Store
+
+# Diana source assets (originals, never touched by the app build)
+/4
+
+# dependencies (any depth, not only the project root)
+node_modules/
+
+# build output
+dist/
+
+# env files, spelled out as well as globbed above
+.env
+.env.*
+
+# Generated QA screenshots — 211 MB written by scripts/qa-*.mjs on every run.
+# Regenerable output, not source. Deliberately kept out of the first commit:
+# once 211 MB of PNGs are in the history the only way back out is a rewrite and
+# a force push, and force pushing is off the table.
+/docs/qa-screens/

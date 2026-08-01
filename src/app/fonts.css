@@ -1,0 +1,156 @@
+/*
+ * Futura LT — the website's only Latin typeface (CHANGE_REQUEST_02 §5).
+ * Licensed files supplied by the client; self-hosted woff2 only, no CDN,
+ * no Google Fonts substitute. Two families are declared because the vendor
+ * sheet collapsed Condensed into the roman family, which makes the condensed
+ * cuts unreachable — the meta/label register depends on them.
+ *
+ * Arabic has no Futura coverage; Noto Kufi Arabic carries Arabic runs only
+ * (documented in docs/CONTENT_GAPS.md). Every Latin glyph on the site is Futura.
+ */
+
+/* ------------------------------------------------- Futura LT (roman) ----- */
+
+@font-face {
+  font-family: "Futura LT";
+  src: url("/fonts/FuturaLT-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT";
+  src: url("/fonts/FuturaLT-LightOblique.woff2") format("woff2");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT";
+  src: url("/fonts/FuturaLT-Book.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT";
+  src: url("/fonts/FuturaLT-BookOblique.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT";
+  src: url("/fonts/FuturaLT.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT";
+  src: url("/fonts/FuturaLT-Oblique.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT";
+  src: url("/fonts/FuturaLT-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT";
+  src: url("/fonts/FuturaLT-BoldOblique.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT";
+  src: url("/fonts/FuturaLT-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT";
+  src: url("/fonts/FuturaLT-ExtraBoldOblique.woff2") format("woff2");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT";
+  src: url("/fonts/FuturaLT-Heavy.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT";
+  src: url("/fonts/FuturaLT-HeavyOblique.woff2") format("woff2");
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ---------------------------------------------- Futura LT Condensed ----- */
+
+@font-face {
+  font-family: "Futura LT Condensed";
+  src: url("/fonts/FuturaLT-CondensedLight.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT Condensed";
+  src: url("/fonts/FuturaLT-CondensedLightObl.woff2") format("woff2");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT Condensed";
+  src: url("/fonts/FuturaLT-Condensed.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT Condensed";
+  src: url("/fonts/FuturaLT-CondensedOblique.woff2") format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT Condensed";
+  src: url("/fonts/FuturaLT-CondensedBold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT Condensed";
+  src: url("/fonts/FuturaLT-CondensedBoldOblique.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT Condensed";
+  src: url("/fonts/FuturaLT-CondensedExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Futura LT Condensed";
+  src: url("/fonts/FuturaLT-CondExtraBoldObl.woff2") format("woff2");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}

@@ -1,0 +1,866 @@
+@import "tailwindcss";
+@import "./fonts.css";
+
+/*
+ * Diana Habashneh — design tokens (docs/REFERENCE_WEIGHT_MATRIX.md).
+ * Warm ink / bone / rust: derived from her material world — rust-printed
+ * cotton, aubergine fabric, desert kilims. Scene theming is class-driven
+ * ([data-bg] sections + .on-dark/.on-light chrome via theme-scroll).
+ */
+
+:root {
+  --ink: #1a1614;
+  --ink-soft: #2b2521;
+  /*
+   * Parchment, not paper-white. The reference's light ground is a genuinely
+   * warm sand and its whole palette hangs off that; at #f2ede4 our light
+   * sections read as a white screen with a texture on top, which is the
+   * opposite of the tactility the stock is there to give. Warmed and deepened
+   * — still Diana's bone, several degrees closer to the sheet it is meant to be.
+   */
+  --bone: #ece3d3;
+  --bone-soft: #e0d5c1;
+  --rust: #a34a24;
+  --rust-soft: #c9a09a;
+  --thread: #8c1d2b;
+  /* Kilim sand — the scanline flock's line colour (motion/scanline-flock.ts
+     FLOCK_COLOURS.line). Declared here so the palette stays in one place; the
+     shader needs it as a literal, so the two must be changed together. */
+  --sand: #aa9a7a;
+
+  --background: var(--bone);
+  --foreground: var(--ink);
+
+  --z-media: 0;
+  --z-content: 10;
+  --z-chrome: 40;
+  --z-cursor: 80;
+  --z-wipe: 90;
+  --z-loader: 100;
+
+  --page-pad: clamp(1.25rem, 4vw, 5rem);
+
+  /*
+   * The ladder (docs/EDITORIAL_SYSTEM.md).
+   *
+   * Measured off the reference: its scale runs 10 · 12 · 16 · 20 · 24 · 32 ·
+   * 40 · 56 · 72 · 96 · 144 — an eleven-rung ladder spanning 14×, where the
+   * 10px archival size does the majority of the work and the display sizes are
+   * used once or twice each. What made the old build read as a template was
+   * not the largest size but the missing middle: three display rungs and one
+   * body size, so every heading on every page landed on the same two values.
+   *
+   * Hierarchy here comes from *distance between rungs*. Adjacent rungs are
+   * never used against each other; a composition picks rungs that are two or
+   * three apart, which is what makes a page read as edited rather than
+   * generated.
+   */
+  --display-xl: clamp(3.1rem, 12vw, 12rem);
+  --display-l: clamp(2.4rem, 7.6vw, 7.5rem);
+  --display-m: clamp(1.85rem, 4.6vw, 4.25rem);
+  --display-s: clamp(1.35rem, 2.7vw, 2.5rem);
+  --display-xs: clamp(1.1rem, 1.8vw, 1.55rem);
+  --text-l: clamp(1.1rem, 1.5vw, 1.45rem);
+  --text-m: 1rem;
+  --text-s: 0.875rem;
+  /*
+   * Raised from 0.68/0.6. The reference runs its archival register at 10px and
+   * gets away with it because that size *is* its voice and there is very little
+   * else on the page; transplanted here it simply read as unreadable, which is
+   * what the last round was rejected for. These are the smallest sizes that
+   * stay comfortable in Futura Condensed at arm's length.
+   */
+  --meta-size: 0.76rem;
+  --meta-size-s: 0.68rem;
+
+  /* Display tracking. Futura's bowls are perfect circles, so it closes up
+     faster than the reference's grotesque — these are the tightest values
+     where "Di" and "ab" still hold apart at display sizes. */
+  --track-display: -0.032em;
+  --track-display-heavy: -0.042em;
+
+  /*
+   * Vertical rhythm, by role rather than by rule. Identical padding on every
+   * section is the single loudest tell of a generated page: it makes the eye
+   * read a stack of equal boxes instead of a document with a pulse. Sections
+   * pick a band for what they *are* — a movement break, a continuation, a
+   * caption sitting under its plate — and dense and quiet passages are
+   * deliberately not the same height.
+   */
+  --band-xl: clamp(7rem, 17vh, 13rem);
+  --band-l: clamp(4.5rem, 10vh, 8rem);
+  --band-m: clamp(2.75rem, 6vh, 4.5rem);
+  --band-s: clamp(1.5rem, 3vh, 2.25rem);
+  --band-xs: clamp(0.75rem, 1.4vh, 1.1rem);
+
+  /* One hairline, everywhere. The reference draws its whole grid with a single
+     weight of rule and never uses a border on a box. */
+  --rule: color-mix(in srgb, currentColor 15%, transparent);
+  --rule-soft: color-mix(in srgb, currentColor 9%, transparent);
+
+  /* One Latin family, three registers (docs/CHANGE_REQUEST_02.md §5). */
+  --font-display: "Futura LT";
+  --font-body: "Futura LT";
+  --font-meta: "Futura LT Condensed";
+  --font-fallback: "Futura", "Century Gothic", "Avenir Next", system-ui, sans-serif;
+}
+
+html {
+  background: var(--ink);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), var(--font-arabic), var(--font-fallback);
+  font-weight: 400;
+  /* Futura's small x-height needs air to stay readable at text sizes. */
+  letter-spacing: 0.006em;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Lenis contract */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+::selection {
+  background: var(--rust);
+  color: var(--bone);
+}
+
+/* ------------------------------------------------------------- type ----- */
+
+/*
+ * Three registers, one family. Hierarchy comes from weight, tracking, case
+ * and scale — never from a second typeface (CHANGE_REQUEST_02 §5).
+ *   .display  Futura Bold/Heavy, tight, sentence case — the editorial voice
+ *   body      Futura Book, open tracking — the reading voice
+ *   .meta     Futura Condensed Bold, uppercase, wide — the archival voice
+ */
+/*
+ * Weight 500, and 700 for the one heaviest statement — the 900 Heavy cut is
+ * gone from the site entirely.
+ *
+ * Futura Heavy at display size is the "rounded heavy" look that got the last
+ * round rejected: the bowls close up into slabs and a headline stops reading as
+ * type and starts reading as a logo. The reference sets its display line in a
+ * comparatively light face at enormous size and lets the *scale* carry the
+ * weight, which is the correct instinct and the one Futura can follow — a
+ * geometric sans is at its best big and open, not big and fat.
+ */
+.display {
+  font-family: var(--font-display), var(--font-arabic), var(--font-fallback);
+  font-weight: 500;
+  letter-spacing: var(--track-display);
+  /*
+   * 1.0, not the 0.95 it was.
+   *
+   * The reference sets its display type in all capitals, where leading can go
+   * as tight as the caps are deep and nothing hangs below the baseline. Ours is
+   * sentence case, and `splitChars` reveals each letter from inside an
+   * overflow-hidden mask whose height is the line box — so at 0.95 the tail of
+   * a "g" or a "p" fell outside its own mask and was sliced off. "Knowledge
+   * sharing" and "Packaging" were both losing their descenders.
+   *
+   * Growing the mask instead would have shown each letter before it arrived,
+   * because the reveal starts the glyph one mask-height below; the line box is
+   * the only lever that moves both at once. 1.0 is the loosest this gets — the
+   * tight-set look is doing real work here and is not up for negotiation.
+   */
+  line-height: 1;
+}
+
+/*
+ * `text-wrap: balance` used to be on `.display` and is deliberately gone: it
+ * evens the rag, and an even rag is exactly the generated look — every heading
+ * on every page resolving into the same tidy symmetrical block. Editorial
+ * headings are set ragged, and where a specific heading needs a specific break
+ * the composition controls it with a measure in `ch` (see the About headline),
+ * which is a decision rather than an algorithm.
+ */
+
+/*
+ * Not a weight any more — a tracking.
+ *
+ * This started as Futura Heavy (900), then Bold (700), and both were wrong for
+ * the same reason: set at 7rem a geometric sans in a bold cut stops being type
+ * and becomes a logotype, which is the "rounded heavy font" the client rejected
+ * by name. Side by side, the page's `.display` headings at 500 read as
+ * editorial and the `.display-heavy` ones read as a masthead. So the class
+ * survives only as the tighter tracking that the very largest line wants, and
+ * no Latin display type on this site is heavier than 500.
+ */
+.display-heavy {
+  font-weight: 500;
+  letter-spacing: var(--track-display-heavy);
+}
+
+.display-ar {
+  font-family: var(--font-arabic), sans-serif;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+/*
+ * The archival voice. Smaller and less tracked than it was: at 0.74rem/0.16em
+ * it competed with body text and every label announced itself. The reference
+ * runs its equivalent at 10px/0.08em and uses it 242 times on one page — it
+ * works precisely because it is quiet enough to be everywhere.
+ */
+.meta {
+  font-family: var(--font-meta), var(--font-arabic), var(--font-fallback);
+  font-weight: 700;
+  font-size: var(--meta-size);
+  letter-spacing: 0.115em;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+/* Captions, plate numbers, the line under a figure. */
+.caption {
+  font-family: var(--font-meta), var(--font-arabic), var(--font-fallback);
+  font-weight: 700;
+  font-size: var(--meta-size-s);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  opacity: 0.5;
+}
+
+/* Counters, plate numbers, years: condensed heavy, lining figures. */
+.numeral {
+  font-family: var(--font-meta), var(--font-arabic), var(--font-fallback);
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* --------------------------------------------------------- scenes ------- */
+
+[data-bg="dark"] {
+  background: var(--ink);
+  color: var(--bone);
+}
+[data-bg="light"] {
+  background: var(--bone);
+  color: var(--ink);
+}
+
+/* -------------------------------------------------- editorial grammar --- */
+
+/*
+ * The small set of devices the whole site is composed from. They exist so that
+ * a page can be laid out by choosing between *kinds of placement* rather than
+ * by reaching for another centred column with the same padding as the last one.
+ *
+ * Nothing here animates. Every one of these is a static composition rule.
+ */
+
+/* Bleed past the page margin. An image that runs off the edge belongs to the
+   page rather than sitting inside a frame on it — the single most effective
+   correction to the "floating rectangle with equal margins" look. */
+.bleed-s {
+  margin-inline-start: calc(var(--page-pad) * -1);
+}
+.bleed-e {
+  margin-inline-end: calc(var(--page-pad) * -1);
+}
+.bleed-x {
+  margin-inline: calc(var(--page-pad) * -1);
+}
+
+/* Cross a section boundary. The reference hangs a dark data panel off the
+   bottom of a photograph and down into the sand section below it; that overlap
+   is what stops the page reading as stacked rectangles. Needs a z-index and a
+   positioned parent, both of which the utility supplies. */
+.lift {
+  position: relative;
+  z-index: 2;
+  margin-block-start: calc(var(--lift, 5rem) * -1);
+}
+
+/* Hairlines. One weight, no boxes. */
+.rule-t {
+  border-block-start: 1px solid var(--rule);
+}
+.rule-b {
+  border-block-end: 1px solid var(--rule);
+}
+
+/*
+ * The ledger: a label on one side, its value on the other, a hairline between
+ * rows. The reference's most repeated device and the reason its dense passages
+ * stay readable — dates, phases, addresses and specs all take the same shape,
+ * so the eye learns it once.
+ */
+.ledger {
+  border-block-start: 1px solid var(--rule);
+}
+.ledger-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 clamp(1rem, 4vw, 3rem);
+  padding-block: 0.85rem;
+  border-block-end: 1px solid var(--rule-soft);
+}
+
+/*
+ * There is deliberately no circular-button utility here.
+ *
+ * The reference draws its controls as thin outlined circles, and an early draft
+ * of this system copied that. Nothing used it: this site already has a control
+ * shape of its own — the bracket link, [ like this ] — and it is part of
+ * Diana's identity rather than a default a component library handed us. Taking
+ * the reference's *composition* is the brief; taking its buttons would be
+ * taking its brand.
+ */
+
+/* Reading measures. Two, so body copy is not always the same column width. */
+.measure {
+  max-width: 34rem;
+}
+.measure-tight {
+  max-width: 26rem;
+}
+
+/* An index numeral set large and quiet alongside a heading — the plate number
+   in a catalogue, not a badge. */
+.plate-no {
+  font-family: var(--font-meta), var(--font-arabic), var(--font-fallback);
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 0.8;
+  opacity: 0.22;
+}
+
+/* --------------------------------------------------------- paper stock -- */
+
+/*
+ * The site is printed on a sheet (docs/EDITORIAL_SYSTEM.md §5).
+ *
+ * Two generated tiles (scripts/build-paper.mjs) at different periods — 900px
+ * and 1150px — so their combined repeat is far wider than any display and the
+ * lattice never becomes findable. They are the only texture assets on the
+ * site; every surface below is the same two files at a different scale,
+ * opacity and blend mode.
+ *
+ * Blend modes, not opacity, are what make this read as stock rather than as a
+ * grey veil: `soft-light` on a dark ground lifts the fibre without lifting the
+ * black, and `multiply` on a light ground lets the fibre sit *in* the paper
+ * instead of floating over it. A flat overlay at the same opacity desaturates
+ * everything, which is the "digital noise filter" this must not be.
+ */
+:root {
+  --paper-a: url("/assets/paper/fiber-a.webp");
+  --paper-b: url("/assets/paper/fiber-b.webp");
+  /* Global sheet strength. Deliberately at the bottom of the 2–4% band: this
+     layer covers the entire document including artwork, so it is the one that
+     has to be nearly subliminal. Section character is added on top. */
+  --paper-global: 0.035;
+  /* Per-scene fibre strength, overridden by the quiet/hushed modifiers. */
+  --paper-scene: 0.075;
+}
+
+/*
+ * The global sheet. Fixed rather than scrolled, because the sheet is the
+ * surface the site is printed on, not something travelling through it — and
+ * because a fixed layer is composited once instead of repainting on every
+ * scroll frame, which matters with two WebGL fields on the page.
+ */
+.paper-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+  opacity: var(--paper-global);
+  mix-blend-mode: soft-light;
+  background-image: var(--paper-a), var(--paper-b);
+  background-size: 620px 620px, 800px 800px;
+  background-position: 0 0, 120px 60px;
+  background-repeat: repeat, repeat;
+  /* Its own layer, so it never forces the content beneath it to repaint. */
+  will-change: transform;
+}
+
+/*
+ * Section character. Dark scenes get warm fibre lifted out of the ink; light
+ * scenes get the same fibre pressed into the sheet.
+ *
+ * `z-index: -1` is the whole trick, and it took a bug to find it. Inside a
+ * stacking context the paint order runs: the context's own background, then
+ * negative-z descendants, then in-flow content, then positive-z descendants.
+ * A negative-z layer therefore sits *above the ground and beneath every word
+ * on top of it*, with no cooperation required from the markup — which is the
+ * only version of this that can work, because half the sections on the site
+ * live in frozen components that cannot be given a wrapper. The first draft
+ * used `z-index: 1` and required every section to wrap its content in
+ * `relative z-10`; the sections that did not — the logo loop, the chapters,
+ * the footer, the horizontal gallery — quietly printed fibre over their type.
+ *
+ * `isolation: isolate` is what makes it safe: without a stacking context of
+ * its own, a negative-z child would fall behind the section's background
+ * entirely and disappear.
+ */
+[data-bg="dark"],
+[data-bg="light"] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-bg="dark"]::after,
+[data-bg="light"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--paper-a), var(--paper-b);
+  /* Scaled down from the tiles' native size, which matters more than the
+     opacity does: at 1:1 the individual fibres are long enough to read as
+     discrete scratches on a large flat ground. Compressed to roughly 0.55 they
+     fall below the size the eye resolves as a stroke and become surface. */
+  background-size: 500px 500px, 790px 790px;
+  background-position: 0 0, 90px 40px;
+  opacity: var(--paper-scene);
+}
+
+[data-bg="dark"]::after {
+  /* Warm: the fibre that catches the light on a dark uncoated sheet is the
+     paper's own colour, not white. */
+  mix-blend-mode: soft-light;
+}
+
+[data-bg="light"]::after {
+  mix-blend-mode: multiply;
+  /* Multiply is stronger than soft-light at equal opacity — a light sheet needs
+     roughly half the value to sit at the same visual weight. */
+  opacity: calc(var(--paper-scene) * 0.62);
+}
+
+/* Quiet passages — large empty grounds — let the stock come forward. */
+.paper-quiet {
+  --paper-scene: 0.11;
+}
+
+/* Dense reading passages pull it back so it never sits behind small text. */
+.paper-hushed {
+  --paper-scene: 0.035;
+}
+
+/*
+ * Ink treatment for a *selected* plate. Not every image: a print texture on
+ * everything is a filter, and a filter is the thing this is meant to replace.
+ * Reserved for the material work — the rust prints, the stitched cotton —
+ * where the piece itself is a physical surface.
+ */
+.paper-ink {
+  position: relative;
+  isolation: isolate;
+}
+.paper-ink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: var(--paper-a);
+  background-size: 640px 640px;
+  mix-blend-mode: multiply;
+  opacity: 0.16;
+}
+
+/* Raised contrast is a legibility request. Honour it by taking the stock off
+   the page entirely rather than by trusting a 3% layer to be harmless. */
+@media (prefers-contrast: more) {
+  :root {
+    --paper-global: 0;
+    --paper-scene: 0;
+  }
+  .paper-ink::after {
+    opacity: 0;
+  }
+}
+
+/* Chrome elements crossfade between scene inks (theme-scroll.ts). */
+[data-theme-watch] {
+  transition: color 0.35s ease, border-color 0.35s ease;
+}
+[data-theme-watch].on-dark {
+  color: var(--bone);
+}
+[data-theme-watch].on-light {
+  color: var(--ink);
+}
+
+/* Header scrim once scrolled: chrome must stay legible over full-bleed media. */
+header[data-theme-watch] {
+  transition:
+    color 0.35s ease,
+    background-color 0.35s ease,
+    transform 0.3s ease;
+}
+header.header-scrimmed.on-dark {
+  background: rgb(26 22 20 / 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+header.header-scrimmed.on-light {
+  background: rgb(242 237 228 / 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ---------------------------------------------------------- chrome ------ */
+
+.diana-skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: calc(var(--z-loader) + 1);
+  padding: 0.5rem 0.9rem;
+  background: var(--ink);
+  color: var(--bone);
+  font-size: 0.8rem;
+  transform: translateY(-300%);
+  transition: transform 0.2s ease;
+}
+.diana-skip-link:focus {
+  transform: translateY(0);
+}
+
+.diana-cursor-pill {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--font-meta), var(--font-arabic), var(--font-fallback);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0;
+  white-space: nowrap;
+}
+
+/* Bracket link (Olha §8, our register): [ label ] with brackets sliding in. */
+.bracket-link {
+  --bracket-pad: 1.05rem;
+  font-family: var(--font-meta), var(--font-arabic), var(--font-fallback);
+  font-weight: 700;
+  /* Sized down with the rest of the archival register. At 0.8rem/0.15em the
+     navigation was the loudest small type on every page, which is the wrong
+     hierarchy for chrome. */
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  position: relative;
+  padding: 0.35rem var(--bracket-pad);
+  display: inline-block;
+}
+
+/* Pull a bracket link back so its *label* aligns with the text above it,
+   whatever the current bracket padding is. */
+.bracket-flush {
+  margin-inline-start: calc(var(--bracket-pad) * -1);
+}
+.bracket-link::before,
+.bracket-link::after {
+  position: absolute;
+  top: 50%;
+  translate: 0 -52%;
+  transition: inset 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.bracket-link::before {
+  content: "[";
+  inset-inline-start: 0.45em;
+}
+.bracket-link::after {
+  content: "]";
+  inset-inline-end: 0.45em;
+}
+.bracket-link:hover::before,
+.bracket-link:focus-visible::before {
+  inset-inline-start: 0;
+}
+.bracket-link:hover::after,
+.bracket-link:focus-visible::after {
+  inset-inline-end: 0;
+}
+
+/* Four nav links plus the wordmark do not fit a 390px header at full size.
+   Tighten the bracket links rather than dropping a destination. */
+@media (max-width: 639px) {
+  .bracket-link {
+    --bracket-pad: 0.78rem;
+    font-size: 0.63rem;
+    letter-spacing: 0.08em;
+    padding-block: 0.3rem;
+  }
+  .bracket-link::before {
+    inset-inline-start: 0.3em;
+  }
+  .bracket-link::after {
+    inset-inline-end: 0.3em;
+  }
+}
+
+/* Two-line underline swap. */
+.line-link {
+  position: relative;
+  display: inline-block;
+}
+.line-link::before,
+.line-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform-origin: right;
+}
+.line-link::before {
+  transform: scaleX(1);
+  transition: transform 0.3s cubic-bezier(0.5, 0, 0.75, 0);
+}
+.line-link::after {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s cubic-bezier(0.25, 1, 0.5, 1) 0.15s;
+}
+.line-link:hover::before {
+  transform: scaleX(0);
+}
+.line-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* ------------------------------------------------------ bilingual ------- */
+
+/*
+ * Both languages are in the DOM; one is hidden here. `display: none` (rather
+ * than visibility or clip) is deliberate — it takes the inactive branch out of
+ * the accessibility tree and out of find-in-page too, so exactly one language
+ * is ever present to a reader or a screen reader.
+ *
+ * The selector is on <html>, which the pre-paint script sets, so the correct
+ * branch is chosen before the first frame.
+ */
+html[data-locale="ar"] [data-lang="en"],
+html:not([data-locale="ar"]) [data-lang="ar"] {
+  display: none;
+}
+
+/* Arabic needs its own face; Futura has no Arabic coverage. Applied per
+   branch so a bilingual line renders both correctly at once. */
+/*
+ * Order matters and is the whole mechanism. Futura is named first even on the
+ * Arabic document: it carries no Arabic glyph, so every Arabic character falls
+ * through to Cairo, while a Latin run inside an Arabic page — a client name, an
+ * address, a year — still renders in Futura. One declaration, both scripts
+ * correct, in both languages, including inside a single mixed line.
+ */
+.lang-ar,
+body [lang="ar"],
+html[dir="rtl"] body {
+  font-family: var(--font-body), var(--font-arabic), var(--font-fallback);
+}
+
+/*
+ * Arabic is never letter-spaced. Not tightened, not opened — tracking is a
+ * Latin control, and applying it to a connected script pulls the joins apart
+ * and destroys the word shape. This is stated once, broadly, and it wins:
+ * every tracked class on the site (.display, .meta, .caption, .numeral,
+ * .bracket-link) is neutralised the moment its content is Arabic.
+ */
+/*
+ * Scoped to Arabic *content*, not to the Arabic document.
+ *
+ * Every selector is anchored below `body` on purpose. `<html>` itself carries
+ * `lang="ar"`, so a bare `[lang="ar"] .display` matches every display element
+ * on the page — which is how the first attempt at this fix reproduced the very
+ * bug it was meant to remove.
+ *
+ * These used to read `html[dir="rtl"] .display`, which caught every display
+ * element on the Arabic page including the ones whose text is Latin — and the
+ * home hero's "Diana Habashneh" is Latin in both languages. It lost Futura's
+ * tracking and, worse, took the Arabic leading below, which grew the name by
+ * nearly half its height and pushed it through the bottom of the viewport.
+ *
+ * `[lang="ar"]` is the right hook because <T> already stamps it on the Arabic
+ * branch of every switched string, and hand-written Arabic carries it too. So
+ * the rules follow the script wherever it is, in either document, including
+ * inside a mixed line — which is exactly what they are for.
+ */
+body [lang="ar"],
+.lang-ar,
+body [lang="ar"] .display,
+body [lang="ar"] .meta,
+body [lang="ar"] .caption,
+.display-ar {
+  letter-spacing: normal;
+  font-feature-settings: normal;
+}
+
+/*
+ * And Arabic is never crowded vertically. The script carries dots above and
+ * below the line and a tooth height that Latin does not have, so the leading
+ * that suits Futura clips them. These are the floors, not suggestions.
+ */
+.display-ar,
+body [lang="ar"],
+body [lang="ar"] .display {
+  line-height: 1.45;
+}
+body [lang="ar"] p,
+body [lang="ar"] li,
+body [lang="ar"] dd,
+html[dir="rtl"] p:lang(ar),
+html[dir="rtl"] li:lang(ar),
+html[dir="rtl"] dd:lang(ar) {
+  line-height: 1.85;
+}
+
+/*
+ * Arabic inside the reveal masks.
+ *
+ * `splitLines` measures a paragraph's lines, then wraps each one in an
+ * inline-block mask with `overflow: hidden` so the line can rise into view. The
+ * mask is shrink-to-fit, and Arabic does not always re-wrap to the same width
+ * it was measured at — a mask sized for one line ends up holding two, and the
+ * second is clipped away. Measured on /about before this rule: 21–30px of
+ * missing text on five paragraphs, and 2px off the descenders of the headline.
+ *
+ * Leading is the half of the fix that measured as an improvement. A `nowrap`
+ * on the masks was tried and reverted: it did not reduce the clipping and it
+ * risks pushing a re-measured line past its container.
+ * The extra leading gives the tooth heights and the dots below the baseline
+ * room inside the mask. The split module itself is frozen, so this is the only
+ * lever — and it is the right one anyway: the fault is typographic.
+ */
+body [lang="ar"] [data-reveal="lines"] span,
+body [lang="ar"] [data-reveal="chars"] span,
+body [lang="ar"][data-reveal] span,
+body [lang="ar"] [data-highlight] span {
+  line-height: 1.7;
+}
+
+/* The archival register is uppercase Latin condensed. Arabic has neither case
+   nor a condensed cut, so it takes the same rhythm by size and weight. */
+body [lang="ar"] .meta,
+body [lang="ar"].meta,
+body [lang="ar"] .caption,
+body [lang="ar"].caption,
+.meta .lang-ar {
+  text-transform: none;
+  font-weight: 600;
+}
+
+/* Numerals stay Latin in both languages: every year, count and plate number on
+   this site is transcribed from Diana's own material, which uses them. */
+.numeral {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* -------------------------------------------------- GPU field veils ----- */
+
+/*
+ * Readability veils over the two GPU fields. They are gradients, not flat
+ * scrims: the field has to stay visible at the edges of its own section, or
+ * the effect is a texture behind a black box.
+ *
+ * Each has a narrow-screen variant. The desktop shapes are tuned to a layout
+ * with content on one side; at phone widths the content fills the frame, and
+ * the same gradient would blank the whole field.
+ */
+.veil-statement {
+  background: radial-gradient(
+    78% 52% at 50% 50%,
+    rgb(26 22 20 / 0.82) 0%,
+    rgb(26 22 20 / 0.5) 52%,
+    rgb(26 22 20 / 0) 88%
+  );
+}
+
+.veil-contact {
+  background: linear-gradient(
+    100deg,
+    rgb(26 22 20 / 0.92) 0%,
+    rgb(26 22 20 / 0.72) 42%,
+    rgb(26 22 20 / 0.22) 72%,
+    rgb(26 22 20 / 0.02) 100%
+  );
+}
+
+@media (max-width: 1023px) {
+  .veil-statement {
+    background: radial-gradient(
+      110% 46% at 50% 50%,
+      rgb(26 22 20 / 0.8) 0%,
+      rgb(26 22 20 / 0.42) 60%,
+      rgb(26 22 20 / 0) 100%
+    );
+  }
+  /* Vertical, and much lighter: on a phone the contact list runs the full
+     width, so a left-weighted veil would cover the entire scene. */
+  .veil-contact {
+    background: linear-gradient(
+      180deg,
+      rgb(26 22 20 / 0.82) 0%,
+      rgb(26 22 20 / 0.55) 34%,
+      rgb(26 22 20 / 0.34) 72%,
+      rgb(26 22 20 / 0.2) 100%
+    );
+  }
+}
+
+/* Stitched divider: dashed thread line between editorial blocks. */
+.stitch-divider {
+  height: 1px;
+  background-image: linear-gradient(
+    90deg,
+    currentColor 0 6px,
+    transparent 6px 12px
+  );
+  background-size: 12px 1px;
+  opacity: 0.35;
+}
+
+/* Marquee */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-s, 40s) linear infinite;
+}
+.marquee-track:focus-within {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}

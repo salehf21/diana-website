@@ -1,0 +1,12 @@
+import { chromium } from "@playwright/test";
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 768, height: 1024 } });
+const page = await ctx.newPage();
+await page.goto("http://localhost:4631/");
+await page.waitForTimeout(2500);
+await page.evaluate(() => window.scrollTo(0, 1600));
+await page.waitForTimeout(1200);
+const scrimmed = await page.evaluate(() => document.querySelector("header")?.className.includes("header-scrimmed"));
+console.log("scrimmed:", scrimmed);
+await page.screenshot({ path: "docs/qa-screens/v3-scrim768.png" });
+await browser.close();
